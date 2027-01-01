@@ -30,7 +30,8 @@ from gate import ApprovalGate, load_requests
 BASE = Path(__file__).parent
 gate = ApprovalGate(load_requests(BASE / "data" / "requests.json"),
                     BASE / "audit.jsonl",
-                    state_path=BASE / "proposals.json")
+                    state_path=BASE / "proposals.json",
+                    approval_secret="demo-secret-change-me")
 
 TOOLS = [
     {
@@ -76,7 +77,9 @@ TOOLS = [
                        "human approved the proposal first.",
         "inputSchema": {
             "type": "object",
-            "properties": {"proposal_id": {"type": "string"}},
+            "properties": {"proposal_id": {"type": "string"},
+                           "token": {"type": "string",
+                                     "description": "The signed, single-use approval token issued when the proposal was approved."}},
             "required": ["proposal_id"],
         },
     },
@@ -96,7 +99,7 @@ def call_tool(name: str, args: dict):
         return {"proposal_id": p.id, "status": p.status,
                 "note": "Pending. A human must approve before execution."}
     if name == "execute_action":
-        return gate.execute_action(args["proposal_id"])
+        return gate.execute_action(args["proposal_id"], token=args.get("token"))
     raise ValueError(f"Unknown tool: {name}")
 
 

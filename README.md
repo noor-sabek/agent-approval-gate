@@ -56,12 +56,14 @@ flowchart LR
 
 | File | What it is |
 |---|---|
-| `gate.py` | The core: requests, proposals, the approval rule, the audit log |
+| `gate.py` | The core: requests, proposals, the approval rule, signed tokens, the hash-chained audit log |
+| `policy.py` | The predefined policy: allowlist with scope limits, denylist, keyword escalation |
+| `advisor.py` | The advisor sub-agent: builds the human's decision brief, never decides |
 | `server.py` | The MCP server exposing the tools to any MCP client |
 | `demo.py` | A one-command walkthrough of the whole story |
 | `approve.py` | The human approver's CLI (list / approve / reject) |
 | `data/requests.json` | Demo service requests |
-| `tests/test_gate.py` | Tests for the gate rules |
+| `tests/` | Tests for the gate rules, the security layer, the policy and the advisor |
 
 ## Quick start
 
@@ -80,12 +82,27 @@ python3 -m pytest -q   # run the tests (or: python3 tests/test_gate.py)
 - **Drift-safe execution:** an approval is bound to a specific proposal; if the underlying request changes, the proposal should be re-issued, not executed stale.
 - **Executor is a stub on purpose:** in production it would call a scoped API (ALM, boards, ITSM) with a short-lived token. The gate — the interesting part — is complete.
 
+## Roles: every actor has exactly one job
+
+- **The policy** decides the clear cases by rules written in advance (`policy.py`): actions on an allowlist run automatically up to a scope limit, actions on a denylist are refused outright, and keyword hits (permanent, external, delete) always escalate. The checks are plain rule and keyword matching, deterministic and explainable, with no model calls and no tokens spent.
+- **The advisor** is a sub-agent that prepares the human's decision on the cases the policy did not settle (`advisor.py`): a short brief with scope, history and risk flags. It holds no decision power, because a model that can be talked into things by the text it checks must never hold the keys.
+- **The human** decides everything the policy left open, and critical actions (deletes, external sends) need two distinct approvers.
+- **The gate** enforces: nothing executes without an approval on record, and a completed approval issues a signed, single-use token that expires (15 minutes by default).
+- **The executor** is the only component holding write credentials, and it runs approved actions only.
+- **The audit log** records every read, proposal, policy decision, human decision and execution in a hash chain, so a rewritten history breaks the chain and is detectable (`verify_audit_log`).
+
+## Security notes
+
+- The agent holds no write credentials; there is no direct path from the agent to a target system.
+- Approvals are bound to one proposal, one set of approvers and one expiry; replaying a token fails because execution flips the proposal to executed.
+- The gate's signing secret belongs to the gate service (a demo value is in the code); the agent never sees it.
+- The proposal view separates the raw action and target from the agent's free-text reason, so a misleading justification cannot hide what will actually run.
+
 ## Roadmap
 
-- Risk tiers: auto-log low-risk writes, gate sensitive ones (already the read/write split; finer tiers next)
-- Approval expiry and single-use enforcement
 - Webhook executor for board-based approvals
 - Pluggable executors (REST, Monday-style boards, ITSM)
+- A language model inside the advisor for ticket summarisation, on pending cases only
 
 ## License
 

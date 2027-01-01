@@ -22,9 +22,12 @@ BASE = Path(__file__).parent
 
 
 def make_gate() -> ApprovalGate:
+    # Must match the gate service's secret so approval tokens verify.
+    # Demo value; in production this comes from the secret store.
     return ApprovalGate(load_requests(BASE / "data" / "requests.json"),
                         BASE / "audit.jsonl",
-                        state_path=BASE / "proposals.json")
+                        state_path=BASE / "proposals.json",
+                        approval_secret="demo-secret-change-me")
 
 
 def main() -> None:
@@ -52,6 +55,13 @@ def main() -> None:
     proposal = gate.decide(args.proposal_id, args.by,
                            approve=(args.cmd == "approve"))
     print(f"Proposal {proposal.id} is now: {proposal.status} (by {args.by})")
+    if proposal.status == "pending" and proposal.approvals:
+        print(f"Critical action: approvals so far {proposal.approvals}; "
+              "one more distinct approver is required.")
+    if proposal.approval_token:
+        print(f"Approval token (single-use, expires in "
+              f"{gate.approval_ttl_seconds}s): {proposal.approval_token}")
+        print("Hand this token to whoever executes the action.")
 
 
 if __name__ == "__main__":
