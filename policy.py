@@ -63,14 +63,15 @@ class Policy:
         decision is one of "auto", "human", "deny". Pure rule and keyword
         matching on purpose: deterministic, explainable, zero model calls.
         """
-        if action in self.deny_actions:
+        action_key = action.lower()
+        if action_key in self.deny_actions:
             return "deny", f"{action} is on the hard denylist"
         haystack = f"{action} {reason} {target}".lower()
         for keyword in self.escalate_keywords:
             if keyword in haystack:
                 return "human", f"keyword '{keyword}' always needs a human"
         for rule in self.rules:
-            if action.startswith(rule.action_prefix):
+            if action_key.startswith(rule.action_prefix):
                 if scope <= rule.max_scope:
                     return "auto", (f"rule '{rule.name}': {action} at scope "
                                     f"{scope} is within the pre-approved "

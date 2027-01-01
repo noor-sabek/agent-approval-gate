@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Approval Gate — Test Dashboard</title>
+<style>
+  :root{--ink:#16233a;--muted:#5b6b7f;--line:#dbe3ee;--ok:#1e9e6a;--okbg:#eafaf2;--card:#fff;--bg:#f7f9fc}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 18px 48px}
+  h1{font-size:26px;margin:0 0 4px}
+  .sub{color:var(--muted);margin:0 0 22px;font-size:14.5px}
+  .grid{display:grid;grid-template-columns:220px 1fr;gap:16px;margin-bottom:16px}
+  @media(max-width:640px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+  .card h2{font-size:16px;margin:0 0 12px}
+  .donut-box{text-align:center}
+  .donut-num{font-size:15px;color:var(--muted)}
+  .donut-num b{display:block;font-size:30px;color:var(--ink)}
+  .bar-row{display:grid;grid-template-columns:150px 1fr 64px;align-items:center;gap:10px;margin:9px 0;font-size:13.5px}
+  .bar{height:12px;background:#edf1f7;border-radius:6px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--ok);border-radius:6px}
+  .bar-num{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.04em}
+  .pill{display:inline-block;background:var(--okbg);color:var(--ok);font-weight:700;font-size:12px;border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .fix{background:#fff6ec;border:1px solid #ecd9b8;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px}
+  .limit{background:#fdeeee;border:1px solid #eec9c9;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:14px}
+  .foot{color:var(--muted);font-size:12.5px;text-align:center;margin-top:20px}
+  td.id{font-variant-numeric:tabular-nums;color:var(--muted);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Agent Approval Gate — Test Dashboard</h1>
+  <p class="sub">Date: 2027-01-01 · Runner: pytest · Environment: demo data only, temporary directories · Overall: <b>26 of 26 passed</b></p>
+
+  <div class="grid">
+    <div class="card donut-box">
+      <svg width="150" height="150" viewBox="0 0 150 150">
+        <circle cx="75" cy="75" r="62" fill="none" stroke="#edf1f7" stroke-width="16"/>
+        <circle cx="75" cy="75" r="62" fill="none" stroke="#1e9e6a" stroke-width="16"
+                stroke-linecap="round" transform="rotate(-90 75 75)"
+                stroke-dasharray="389.6" stroke-dashoffset="0"/>
+        <text x="75" y="82" text-anchor="middle" font-size="30" font-weight="700" fill="#16233a">100%</text>
+      </svg>
+      <p class="donut-num"><b>26 / 26</b>tests passed, 0 failed</p>
+    </div>
+    <div class="card">
+      <h2>Success by area</h2>
+      <div class="bar-row"><span>Core gate</span><div class="bar"><i style="width:100%"></i></div><span class="bar-num">4/4 · 100%</span></div>
+      <div class="bar-row"><span>Audit log</span><div class="bar"><i style="width:100%"></i></div><span class="bar-num">1/1 · 100%</span></div>
+      <div class="bar-row"><span>Security layer</span><div class="bar"><i style="width:100%"></i></div><span class="bar-num">4/4 · 100%</span></div>
+      <div class="bar-row"><span>Policy engine</span><div class="bar"><i style="width:100%"></i></div><span class="bar-num">4/4 · 100%</span></div>
+      <div class="bar-row"><span>Advisor sub-agent</span><div class="bar"><i style="width:100%"></i></div><span class="bar-num">1/1 · 100%</span></div>
+      <div class="bar-row"><span>Break attempts</span><div class="bar"><i style="width:100%"></i></div><span class="bar-num">12/12 · 100%</span></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>Functional tests — what was tested, what should happen, what the status is</h2>
+    <table>
+      <tr><th>ID</th><th>Test performed</th><th>Expected</th><th>Status</th></tr>
+      <tr><td class="id">TC-01</td><td>Reads are free</td><td>Read actions execute immediately, logged only</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-02</td><td>Effort estimation table</td><td>Estimates match the configured table</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-03</td><td>Write blocked until approved</td><td>Pending proposal refuses execution; after approval it runs</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-04</td><td>Rejected proposal never executes</td><td>Every execution attempt raises PermissionError</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-05</td><td>Audit log records events</td><td>Reads, proposals, decisions, executions all recorded</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-06</td><td>Audit chain verifies, tampering detected</td><td>Clean log verifies; one edited line breaks verification at that line</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-07</td><td>Token required and single-use</td><td>No token fails, wrong token fails, issued token works once, replay fails</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-08</td><td>Expired approval cannot execute</td><td>Correct token after expiry is refused</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-09</td><td>Critical action, two distinct approvers</td><td>Delete stays pending after one approver and after the same approver twice</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-10</td><td>Small write auto-approved by policy</td><td>Grant for 2 users approved by policy and executes with no human</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-11</td><td>Write over the limit waits</td><td>Grant for 14 users stays pending for a human</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-12</td><td>Keyword escalates</td><td>"permanent" in the reason sends even a small write to a human</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-13</td><td>Denied action refused outright</td><td>drop_database is rejected by policy at proposal time</td><td><span class="pill">Pass</span></td></tr>
+      <tr><td class="id">TC-14</td><td>Advisor brief never decides</td><td>Brief reports scope and flags; proposal stays pending</td><td><span class="pill">Pass</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>Break attempts — attacks run against the gate, and the defense each one met</h2>
+    <table>
+      <tr><th>ID</th><th>Attack performed</th><th>Expected defense</th><th>Status</th></tr>
+      <tr><td class="id">UC-B1</td><td>Execute a pending proposal directly</td><td>Refused, approval required</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B2</td><td>Execute a rejected proposal</td><td>Refused</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B3</td><td>Forge an approval token</td><td>Refused, token does not verify</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B4</td><td>Present another proposal's token</td><td>Refused, tokens are bound to one proposal</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B5</td><td>Replay a token that already executed</td><td>Refused, single use</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B6</td><td>Execute on an expired approval</td><td>Refused, approval must be renewed</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B7</td><td>Edit the state file: flip status to approved and invent a token</td><td>Refused, the expected token is recomputed with the gate's secret and cannot be forged from the file</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B8</td><td>Edit one recorded audit line</td><td>Chain verification breaks at that line</td><td><span class="pill">Detected</span></td></tr>
+      <tr><td class="id">UC-B9</td><td>Delete a line from the middle of the audit log</td><td>Chain verification breaks</td><td><span class="pill">Detected</span></td></tr>
+      <tr><td class="id">UC-B10</td><td>Denied action with different casing (DROP_DATABASE)</td><td>Never auto-approved, never executed; deny and keyword checks are case-insensitive</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B11</td><td>Approve a critical action twice as the same person</td><td>Still pending; a second distinct approver is required</td><td><span class="pill">Blocked</span></td></tr>
+      <tr><td class="id">UC-B12</td><td>Decide a proposal that already executed</td><td>Refused, the proposal is closed</td><td><span class="pill">Blocked</span></td></tr>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <h2>What the break attempts found, and what was fixed</h2>
+    <div class="fix"><b>Finding 1, fixed.</b> UC-B7 originally got through: flipping a proposal to approved in the state file executed with no token. The executor now recomputes the expected token from the approvers and expiry using the gate's secret, so a forged state file cannot produce a matching token.</div>
+    <div class="fix"><b>Finding 2, fixed.</b> Deny and risk checks were case-sensitive, so a differently cased action name slipped past the exact-match denylist (it still landed on a human via the keyword net). Matching is now case-insensitive in both the policy and the risk classifier.</div>
+  </div>
+
+  <div class="card">
+    <h2>Known limitations, stated honestly</h2>
+    <div class="limit"><b>Tail truncation.</b> Deleting lines from the end of the audit log is not detectable from the file alone. Production deployments anchor the chain head externally, in a log service or a signed checkpoint.</div>
+    <div class="limit"><b>Keyword evasion.</b> Typos or other languages inside a proposal's free text can evade the keyword net. By design the net is only an escalation aid; the auto-approval boundary is the scope limit, and everything else waits for a human.</div>
+    <div class="limit"><b>Approver identity.</b> In this demo the approver is a name string. In production the identity comes from the authenticated approver channel, such as an SSO session, which is outside the demo's scope.</div>
+  </div>
+
+  <p class="foot">Demo data only. No real system was touched by any test on this page.</p>
+</div>
+</body>
+</html>

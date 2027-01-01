@@ -66,7 +66,7 @@ CRITICAL_PREFIXES = ("delete_", "send_external_")
 
 def classify_risk(action: str) -> str:
     """Return 'critical' for irreversible / external actions, else 'standard'."""
-    return "critical" if action.startswith(CRITICAL_PREFIXES) else "standard"
+    return "critical" if action.lower().startswith(CRITICAL_PREFIXES) else "standard"
 
 
 @dataclass
@@ -295,8 +295,20 @@ class ApprovalGate:
                 f"Refused: proposal {proposal_id} is '{proposal.status}'. "
                 "Write actions need a human approval first."
             )
-        if proposal.approval_token is not None:
-            if token is None or not hmac.compare_digest(token, proposal.approval_token):
+        # A human-approved proposal must carry its signed token whenever
+        # the gate has a secret. The expected token is recomputed here
+        # from the proposal's approvers and expiry, so editing the state
+        # file (flipping a status, inventing a token) cannot forge one:
+        # without the secret, the recomputation will not match.
+        human_approved = (proposal.decided_by not in (None, "policy")
+                          or (proposal.approvals
+                              and proposal.approvals[0] != "policy:auto"))
+        if self.approval_secret and human_approved:
+            expected = self._issue_token(proposal) if proposal.approval_token else None
+            if (token is None or proposal.approval_token is None
+                    or not hmac.compare_digest(token, proposal.approval_token)
+                    or expected is None
+                    or not hmac.compare_digest(token, expected)):
                 self._audit("execute_blocked", proposal_id=proposal_id,
                             status="bad_token")
                 raise PermissionError(
