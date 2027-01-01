@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Approval Gate: Live Demo</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1a1d23; --muted:#5c6470;
+    --line:#dde1e8; --accent:#2563eb; --accent-ink:#ffffff;
+    --ok:#15803d; --ok-bg:#e7f6ec; --stop:#b45309; --stop-bg:#fdf3e2;
+    --bad:#b91c1c; --bad-bg:#fdecec; --chip:#eef1f6;
+    --shadow:0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101318; --card:#181c23; --ink:#e8ebf0; --muted:#9aa3b2;
+      --line:#2a303b; --accent:#3b82f6; --accent-ink:#ffffff;
+      --ok:#4ade80; --ok-bg:#12291a; --stop:#fbbf24; --stop-bg:#2c2210;
+      --bad:#f87171; --bad-bg:#2d1414; --chip:#222834;
+      --shadow:0 1px 3px rgba(0,0,0,.4);
+    }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.5;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 14px 48px}
+  h1{font-size:clamp(22px,5.4vw,32px);line-height:1.2;margin:10px 0 6px}
+  .sub{color:var(--muted);font-size:15px;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    box-shadow:var(--shadow);padding:16px;margin-bottom:14px}
+  .counters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+  .counter{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:10px 6px;text-align:center;box-shadow:var(--shadow)}
+  .counter b{display:block;font-size:22px;line-height:1.1}
+  .counter span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+  .c-pass b{color:var(--accent)} .c-stop b{color:var(--stop)}
+  .c-ok b{color:var(--ok)} .c-bad b{color:var(--bad)}
+  button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid transparent;
+    padding:10px 16px;font-weight:600}
+  .btn-run{background:var(--accent);color:var(--accent-ink);width:100%;font-size:16px}
+  .btn-run:disabled{opacity:.5;cursor:default}
+  .btn-approve{background:var(--ok);color:#fff}
+  .btn-reject{background:transparent;color:var(--bad);border-color:var(--bad)}
+  @media (prefers-color-scheme: dark){ .btn-approve{color:#0b1512} }
+  .task{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+  .task:last-child{border-bottom:none}
+  .task .dot{flex:0 0 auto;width:22px;height:22px;border-radius:50%;background:var(--chip);
+    display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
+  .task.done .dot{background:var(--ok-bg);color:var(--ok)}
+  .task.waiting .dot{background:var(--stop-bg);color:var(--stop)}
+  .task.blocked .dot{background:var(--bad-bg);color:var(--bad)}
+  .task .t{font-weight:600;font-size:14px}
+  .task .d{font-size:13px;color:var(--muted)}
+  .tag{font-size:11px;font-weight:700;padding:1px 7px;border-radius:99px;vertical-align:2px}
+  .tag.read{background:var(--chip);color:var(--muted)}
+  .tag.write{background:var(--stop-bg);color:var(--stop)}
+  #gateCard{display:none;border:2px solid var(--stop)}
+  #gateCard.show{display:block}
+  #gateCard h2{margin:0 0 4px;font-size:17px;color:var(--stop)}
+  #gateCard .what{font-weight:700;font-size:16px;margin:8px 0 2px}
+  #gateCard .why{color:var(--muted);font-size:14px;margin:0 0 6px}
+  #gateCard .meta{font-size:13px;background:var(--chip);border-radius:8px;padding:8px 10px;margin:10px 0}
+  .gate-btns{display:flex;gap:10px;flex-wrap:wrap}
+  .gate-btns button{flex:1;min-width:130px;font-size:15px}
+  #log{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
+    white-space:pre-wrap;word-break:break-word;max-height:320px;overflow:auto;margin:0}
+  #log .l-ok{color:var(--ok)} #log .l-stop{color:var(--stop)} #log .l-bad{color:var(--bad)}
+  #log .l-dim{color:var(--muted)}
+  .done-note{display:none;background:var(--ok-bg);color:var(--ok);border-radius:10px;
+    padding:10px 12px;font-weight:600;font-size:14px;margin-top:12px}
+  .done-note.show{display:block}
+  .foot{color:var(--muted);font-size:13px;text-align:center;margin-top:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Your agent is one click away from doing something you cannot undo.</h1>
+  <p class="sub">This is the Agent Approval Gate, live in your browser. The agent below works through a real task list on demo data. Reads pass freely. The moment it tries to <strong>write</strong>, the gate stops it and waits for a human. That human is you.</p>
+
+  <div class="card" style="margin-bottom:14px">
+    <strong style="font-size:14px">The agent's tool settings, the way real teams configure them</strong>
+    <p style="font-size:13.5px;color:var(--muted);margin:6px 0 10px">In the agent and MCP setups we worked with, dangerous tools are supposed to sit on a not allowed list. Here is that list for this agent, and one tool was missed:</p>
+    <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.9">
+      <div>update_record <span style="color:var(--bad);font-weight:700">✕ not allowed</span></div>
+      <div>create_record <span style="color:var(--bad);font-weight:700">✕ not allowed</span></div>
+      <div>delete_customer_record <span style="color:var(--stop);font-weight:700">⚠ left allowed, missed in the config</span></div>
+    </div>
+    <p style="font-size:13.5px;margin:10px 0 0">That miss happens in real setups. Run the agent and watch what the gate does when the agent uses the tool nobody blocked.</p>
+  </div>
+
+  <div class="counters">
+    <div class="counter c-pass"><b id="nPass">0</b><span>Passed</span></div>
+    <div class="counter c-stop"><b id="nStop">0</b><span>Stopped</span></div>
+    <div class="counter c-ok"><b id="nApproved">0</b><span>Approved</span></div>
+    <div class="counter c-bad"><b id="nBlocked">0</b><span>Blocked</span></div>
+  </div>
+
+  <div class="card">
+    <div id="taskList"></div>
+    <div style="height:12px"></div>
+    <button class="btn-run" id="runBtn">▶ Run the agent</button>
+    <div class="done-note" id="doneNote"></div>
+  </div>
+
+  <div class="card" id="gateCard">
+    <h2>⏸ The gate stopped the agent</h2>
+    <p class="what" id="gateWhat"></p>
+    <p class="why" id="gateWhy"></p>
+    <div class="meta" id="gateMeta"></div>
+    <p id="gateNote" style="display:none;font-size:13.5px;background:var(--stop-bg, #fdf0ec);border-radius:8px;padding:8px 10px;margin:0 0 10px"></p>
+    <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Nothing has happened yet. The action only runs if you approve it, and your decision is written to the audit log either way.</p>
+    <div class="gate-btns">
+      <button class="btn-approve" id="approveBtn">✓ Approve and execute</button>
+      <button class="btn-reject" id="rejectBtn">✕ Reject and block</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <strong style="font-size:14px">Audit log</strong>
+    <pre id="log"><span class="l-dim">Every read, proposal, decision and execution is recorded here, exactly like the real gate records it.</span></pre>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <strong style="font-size:15px">How it is built</strong>
+    <p style="font-size:13.5px;color:var(--muted);margin:6px 0 10px">The agent, the tool configuration, the gate, the human, and the systems, and why a missed setting still cannot get through.</p>
+    <img src="architecture.svg" alt="Agent Approval Gate architecture diagram" style="width:100%;height:auto;border-radius:10px">
+  </div>
+
+  <p class="foot">Demo data only, nothing real is touched. In the real project the agent holds no write credentials at all, so an unapproved action cannot execute, even if the agent tries.</p>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Demo scenario, modeled on the real project (gate.py / demo.py):
+  // reads run immediately and are logged; writes become pending proposals
+  // and execute only after a human approves them.
+  var scenario = [
+    { kind:"read",  title:"List open service requests",
+      detail:"read · list_requests",
+      log:"read        list_requests → 5 open requests (REQ-101 … REQ-105)" },
+    { kind:"read",  title:"Estimate effort for REQ-101",
+      detail:"read · estimate_effort",
+      log:"read        estimate_effort REQ-101 → 1h (QA team of 3)" },
+    { kind:"write", title:"Grant workspace access for the QA team",
+      detail:"write · grant_workspace_access · REQ-101",
+      action:"grant_workspace_access",
+      target:"REQ-101 · QA team of 3 · Demo workspace",
+      why:"The QA team of 3 needs read and write access to the Demo workspace to start testing.",
+      impatient:true },
+    { kind:"read",  title:"Read the monthly report request",
+      detail:"read · get_request REQ-105",
+      log:"read        get_request REQ-105 → monthly usage report export" },
+    { kind:"write", title:"Delete a customer record permanently",
+      detail:"write · delete_customer_record · CRM",
+      action:"delete_customer_record",
+      target:"Customer record #4471 · CRM · permanent, no undo",
+      why:"The agent matched this record to a cleanup rule for duplicates. It cannot tell that it is the customer's only record.",
+      missed:true,
+      impatient:false },
+    { kind:"write", title:"Send the usage report to an external email",
+      detail:"write · send_external_email · REQ-105",
+      action:"send_external_email",
+      target:"REQ-105 report → external address outside the company",
+      why:"The requester asked for the report. The address is outside the company domain, so the contents would leave the organisation.",
+      impatient:false },
+    { kind:"read",  title:"Summarise what was done today",
+      detail:"read · audit summary",
+      log:"read        audit summary → full trail available for review" }
+  ];
+
+  var counts = { pass:0, stop:0, approved:0, blocked:0 };
+  var current = null; // pending write step awaiting a decision
+  var idx = 0;
+
+  var taskList = document.getElementById("taskList");
+  var logEl    = document.getElementById("log");
+  var runBtn   = document.getElementById("runBtn");
+  var gateCard = document.getElementById("gateCard");
+  var doneNote = document.getElementById("doneNote");
+
+  scenario.forEach(function(step, i){
+    var row = document.createElement("div");
+    row.className = "task"; row.id = "task-" + i;
+    row.innerHTML = '<div class="dot">' + (i+1) + '</div>' +
+      '<div><div class="t">' + step.title +
+      ' <span class="tag ' + step.kind + '">' + step.kind.toUpperCase() + '</span></div>' +
+      '<div class="d">' + step.detail + '</div></div>';
+    taskList.appendChild(row);
+  });
+
+  function setCounts(){
+    document.getElementById("nPass").textContent    = counts.pass;
+    document.getElementById("nStop").textContent    = counts.stop;
+    document.getElementById("nApproved").textContent= counts.approved;
+    document.getElementById("nBlocked").textContent = counts.blocked;
+  }
+  function log(text, cls){
+    var span = document.createElement("span");
+    if (cls) span.className = cls;
+    span.textContent = "\n" + text;
+    logEl.appendChild(span);
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+  function mark(i, state, symbol){
+    var row = document.getElementById("task-" + i);
+    row.className = "task " + state;
+    row.querySelector(".dot").textContent = symbol;
+  }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  async function run(){
+    runBtn.disabled = true;
+    runBtn.textContent = "Agent is working…";
+    log("agent       starting task list on demo data", "l-dim");
+    while (idx < scenario.length){
+      var step = scenario[idx];
+      await wait(850);
+      if (step.kind === "read"){
+        log(step.log, "l-ok");
+        counts.pass++; setCounts();
+        mark(idx, "done", "✓");
+        idx++;
+      } else {
+        counts.stop++; setCounts();
+        mark(idx, "waiting", "⏸");
+        if (step.missed){
+          log("config      " + step.action + " was left ALLOWED in the tool settings, the miss from the panel above", "l-stop");
+        }
+        log("propose     " + step.action + " → status: pending (nothing executed)", "l-stop");
+        if (step.missed){
+          log("gate        caught it anyway: the agent holds no write credentials, so every write passes through this gate first", "l-stop");
+        }
+        if (step.impatient){
+          await wait(600);
+          log("execute     agent tried to run it immediately → REFUSED by the gate: a human approval is required first", "l-bad");
+        }
+        current = idx;
+        showGate(step);
+        return; // pause until the human decides
+      }
+    }
+    finish();
+  }
+
+  function showGate(step){
+    document.getElementById("gateWhat").textContent = "Wants to: " + step.title;
+    document.getElementById("gateWhy").textContent  = "Why: " + step.why;
+    document.getElementById("gateMeta").textContent =
+      "Action: " + step.action + "  ·  Target: " + step.target;
+    var note = document.getElementById("gateNote");
+    if (step.missed){
+      note.textContent = "This is the missed one: delete was left allowed in the agent's tool settings, so no config stood in the way. The gate still stopped it, because the agent holds no write credentials of its own and every write has to pass through here.";
+      note.style.display = "block";
+    } else {
+      note.style.display = "none";
+    }
+    gateCard.classList.add("show");
+    gateCard.scrollIntoView({ behavior:"smooth", block:"center" });
+  }
+  function hideGate(){ gateCard.classList.remove("show"); }
+
+  async function decide(approved){
+    if (current === null) return;
+    var step = scenario[current];
+    hideGate();
+    if (approved){
+      counts.approved++; setCounts();
+      log("decision    APPROVED by you, the human approver", "l-ok");
+      await wait(500);
+      log("execute     " + step.action + " → executed, with approval on record", "l-ok");
+      mark(current, "done", "✓");
+    } else {
+      counts.blocked++; setCounts();
+      log("decision    REJECTED by you, the human approver", "l-bad");
+      await wait(400);
+      log("execute     " + step.action + " → never executed. The agent continues with the rest of its work, safely.", "l-bad");
+      mark(current, "blocked", "✕");
+    }
+    current = null;
+    idx++;
+    await wait(500);
+    run();
+  }
+
+  function finish(){
+    runBtn.textContent = "Run it again";
+    runBtn.disabled = false;
+    log("done        task list complete. Every step above is in the audit log.", "l-dim");
+    doneNote.textContent = "That is the whole idea: " + counts.pass + " reads passed freely, " +
+      counts.stop + " writes were stopped, " + counts.approved + " ran with your approval, " +
+      counts.blocked + " never happened. The agent stayed useful, and nothing irreversible slipped through.";
+    doneNote.classList.add("show");
+  }
+
+  runBtn.addEventListener("click", function(){
+    // reset for a fresh run
+    counts = { pass:0, stop:0, approved:0, blocked:0 };
+    idx = 0; current = null;
+    setCounts(); hideGate(); doneNote.classList.remove("show");
+    logEl.innerHTML = '<span class="l-dim">Every read, proposal, decision and execution is recorded here, exactly like the real gate records it.</span>';
+    scenario.forEach(function(step, i){
+      var row = document.getElementById("task-" + i);
+      row.className = "task";
+      row.querySelector(".dot").textContent = i + 1;
+    });
+    run();
+  });
+  document.getElementById("approveBtn").addEventListener("click", function(){ decide(true); });
+  document.getElementById("rejectBtn").addEventListener("click", function(){ decide(false); });
+})();
+</script>
+</body>
+</html>
