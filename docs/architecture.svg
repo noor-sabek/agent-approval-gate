@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="700" viewBox="0 0 1160 700" font-family="'Segoe UI', Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="720" viewBox="0 0 1160 720" font-family="'Segoe UI', Arial, sans-serif">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#5b6b7f"/>
@@ -12,94 +12,104 @@
     <marker id="arrRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L10,5 L0,10 z" fill="#c93a3a"/>
     </marker>
+    <marker id="arrPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7a3fd1"/>
+    </marker>
   </defs>
 
-  <rect x="0" y="0" width="1160" height="700" fill="#f7f9fc"/>
+  <rect x="0" y="0" width="1160" height="720" fill="#f7f9fc"/>
 
   <text x="580" y="46" text-anchor="middle" font-size="27" font-weight="700" fill="#16233a">Agent Approval Gate — Architecture</text>
-  <text x="580" y="74" text-anchor="middle" font-size="15" fill="#5b6b7f">Reads pass freely. Every write stops for a human. The agent holds no write credentials.</text>
+  <text x="580" y="74" text-anchor="middle" font-size="15" fill="#5b6b7f">Reads pass freely. Writes are decided by role. The agent holds no write credentials.</text>
 
   <!-- Agent -->
-  <rect x="40" y="120" width="230" height="120" rx="14" fill="#e8f0fe" stroke="#7aa5e8" stroke-width="1.5"/>
-  <text x="155" y="152" text-anchor="middle" font-size="19" font-weight="700" fill="#16233a">AI Agent</text>
-  <text x="155" y="178" text-anchor="middle" font-size="13.5" fill="#40506a">Plans and works with tools</text>
-  <text x="155" y="198" text-anchor="middle" font-size="13.5" fill="#40506a">via MCP</text>
-  <text x="155" y="222" text-anchor="middle" font-size="13" font-weight="700" fill="#c93a3a">No write credentials</text>
+  <rect x="40" y="110" width="230" height="120" rx="14" fill="#e8f0fe" stroke="#7aa5e8" stroke-width="1.5"/>
+  <text x="155" y="142" text-anchor="middle" font-size="19" font-weight="700" fill="#16233a">AI Agent</text>
+  <text x="155" y="168" text-anchor="middle" font-size="13.5" fill="#40506a">Plans and works with tools</text>
+  <text x="155" y="188" text-anchor="middle" font-size="13.5" fill="#40506a">via MCP</text>
+  <text x="155" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#c93a3a">No write credentials</text>
 
   <!-- Tool config -->
-  <rect x="40" y="330" width="230" height="130" rx="14" fill="#ffffff" stroke="#b9c6d8" stroke-width="1.5"/>
-  <text x="155" y="360" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Tool configuration</text>
-  <text x="155" y="384" text-anchor="middle" font-size="13" fill="#40506a">First line of defense</text>
-  <text x="60" y="412" font-size="13.5" fill="#40506a">update, create</text>
-  <text x="252" y="412" text-anchor="end" font-size="13" font-weight="700" fill="#c93a3a">not allowed</text>
-  <text x="60" y="436" font-size="13.5" fill="#40506a">delete</text>
-  <text x="252" y="436" text-anchor="end" font-size="13" font-weight="700" fill="#d97a16">sometimes missed (!)</text>
+  <rect x="40" y="300" width="230" height="130" rx="14" fill="#ffffff" stroke="#b9c6d8" stroke-width="1.5"/>
+  <text x="155" y="330" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Tool configuration</text>
+  <text x="155" y="354" text-anchor="middle" font-size="13" fill="#40506a">First line of defense</text>
+  <text x="60" y="382" font-size="13.5" fill="#40506a">update, create</text>
+  <text x="252" y="382" text-anchor="end" font-size="13" font-weight="700" fill="#c93a3a">not allowed</text>
+  <text x="60" y="406" font-size="13.5" fill="#40506a">delete</text>
+  <text x="252" y="406" text-anchor="end" font-size="13" font-weight="700" fill="#d97a16">sometimes missed (!)</text>
+
+  <!-- Advisor -->
+  <rect x="40" y="470" width="230" height="104" rx="14" fill="#f3eafd" stroke="#a678e8" stroke-width="1.5"/>
+  <text x="155" y="500" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Advisor sub-agent</text>
+  <text x="155" y="524" text-anchor="middle" font-size="12.5" fill="#40506a">Prepares the brief for the</text>
+  <text x="155" y="542" text-anchor="middle" font-size="12.5" fill="#40506a">cases the policy left open</text>
+  <text x="155" y="564" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7a3fd1">Never decides</text>
 
   <!-- Gate -->
-  <rect x="420" y="105" width="320" height="290" rx="16" fill="#fff6ec" stroke="#d97a16" stroke-width="2"/>
-  <text x="580" y="140" text-anchor="middle" font-size="20" font-weight="700" fill="#8a4d0f">THE APPROVAL GATE</text>
-  <text x="580" y="163" text-anchor="middle" font-size="13" fill="#8a6a3f">Second line of defense, not a setting</text>
+  <rect x="420" y="100" width="320" height="300" rx="16" fill="#fff6ec" stroke="#d97a16" stroke-width="2"/>
+  <text x="580" y="135" text-anchor="middle" font-size="20" font-weight="700" fill="#8a4d0f">THE APPROVAL GATE</text>
+  <text x="580" y="158" text-anchor="middle" font-size="13" fill="#8a6a3f">Second line of defense, not a setting</text>
 
-  <rect x="445" y="182" width="270" height="56" rx="10" fill="#ffffff" stroke="#e3c9a8"/>
-  <text x="580" y="206" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">Policy check</text>
-  <text x="580" y="226" text-anchor="middle" font-size="12.5" fill="#5b6b7f">read: pass · write: proposal</text>
+  <rect x="445" y="176" width="270" height="58" rx="10" fill="#ffffff" stroke="#e3c9a8"/>
+  <text x="580" y="200" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">Policy engine</text>
+  <text x="580" y="220" text-anchor="middle" font-size="12" fill="#5b6b7f">rules, limits, keywords · no model calls</text>
 
-  <rect x="445" y="252" width="270" height="56" rx="10" fill="#ffffff" stroke="#e3c9a8"/>
-  <text x="580" y="276" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">Proposal queue</text>
-  <text x="580" y="296" text-anchor="middle" font-size="12.5" fill="#5b6b7f">what, why, target, pending</text>
+  <rect x="445" y="248" width="270" height="58" rx="10" fill="#ffffff" stroke="#e3c9a8"/>
+  <text x="580" y="272" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">Proposal queue</text>
+  <text x="580" y="292" text-anchor="middle" font-size="12.5" fill="#5b6b7f">what, why, target, pending</text>
 
-  <rect x="445" y="322" width="270" height="56" rx="10" fill="#ffffff" stroke="#e3c9a8"/>
-  <text x="580" y="346" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">Executor</text>
-  <text x="580" y="366" text-anchor="middle" font-size="12.5" fill="#5b6b7f">holds the write credentials, runs</text>
-  <text x="580" y="381" text-anchor="middle" font-size="12.5" fill="#5b6b7f">approved actions only</text>
+  <rect x="445" y="320" width="270" height="58" rx="10" fill="#ffffff" stroke="#e3c9a8"/>
+  <text x="580" y="344" text-anchor="middle" font-size="15" font-weight="700" fill="#16233a">Executor</text>
+  <text x="580" y="364" text-anchor="middle" font-size="12.5" fill="#5b6b7f">holds the credentials, approved only</text>
 
   <!-- Human -->
-  <rect x="890" y="120" width="230" height="120" rx="14" fill="#eafaf2" stroke="#4cc38a" stroke-width="1.5"/>
-  <text x="1005" y="152" text-anchor="middle" font-size="19" font-weight="700" fill="#16233a">Human Approver</text>
-  <text x="1005" y="178" text-anchor="middle" font-size="13.5" fill="#40506a">Sees exactly what will</text>
-  <text x="1005" y="198" text-anchor="middle" font-size="13.5" fill="#40506a">happen, and why</text>
-  <text x="1005" y="222" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e9e6a">Approve  ·  Reject</text>
+  <rect x="890" y="110" width="230" height="120" rx="14" fill="#eafaf2" stroke="#4cc38a" stroke-width="1.5"/>
+  <text x="1005" y="142" text-anchor="middle" font-size="19" font-weight="700" fill="#16233a">Human Approver</text>
+  <text x="1005" y="168" text-anchor="middle" font-size="13.5" fill="#40506a">Sees exactly what will</text>
+  <text x="1005" y="188" text-anchor="middle" font-size="13.5" fill="#40506a">happen, and why</text>
+  <text x="1005" y="212" text-anchor="middle" font-size="13.5" font-weight="700" fill="#1e9e6a">Approve · Reject</text>
 
   <!-- Target systems -->
-  <rect x="890" y="330" width="230" height="130" rx="14" fill="#ffffff" stroke="#b9c6d8" stroke-width="1.5"/>
-  <text x="1005" y="360" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Target systems</text>
-  <text x="1005" y="386" text-anchor="middle" font-size="13.5" fill="#40506a">CRM · Database · Email</text>
-  <text x="1005" y="408" text-anchor="middle" font-size="13.5" fill="#40506a">ServiceNow · Octane · Files</text>
-  <text x="1005" y="434" text-anchor="middle" font-size="12.5" fill="#5b6b7f">touched only through the executor</text>
+  <rect x="890" y="300" width="230" height="130" rx="14" fill="#ffffff" stroke="#b9c6d8" stroke-width="1.5"/>
+  <text x="1005" y="330" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Target systems</text>
+  <text x="1005" y="356" text-anchor="middle" font-size="13.5" fill="#40506a">CRM · Database · Email</text>
+  <text x="1005" y="378" text-anchor="middle" font-size="13.5" fill="#40506a">ServiceNow · Octane · Files</text>
+  <text x="1005" y="404" text-anchor="middle" font-size="12.5" fill="#5b6b7f">touched only through the executor</text>
 
   <!-- Audit log -->
-  <rect x="330" y="500" width="500" height="86" rx="14" fill="#eef2f7" stroke="#b9c6d8" stroke-width="1.5"/>
-  <text x="580" y="534" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Audit log</text>
-  <text x="580" y="558" text-anchor="middle" font-size="13" fill="#40506a">Every read, proposal, decision and execution, recorded as it happens</text>
+  <rect x="330" y="470" width="500" height="86" rx="14" fill="#eef2f7" stroke="#b9c6d8" stroke-width="1.5"/>
+  <text x="580" y="504" text-anchor="middle" font-size="16.5" font-weight="700" fill="#16233a">Audit log, hash-chained</text>
+  <text x="580" y="528" text-anchor="middle" font-size="13" fill="#40506a">Every read, proposal, decision and execution, tamper-evident</text>
 
-  <!-- Arrows: agent -> gate (read) -->
-  <line x1="270" y1="150" x2="414" y2="180" stroke="#1e9e6a" stroke-width="2.5" marker-end="url(#arrGreen)"/>
-  <text x="300" y="140" font-size="13" font-weight="700" fill="#1e9e6a">reads pass freely</text>
+  <!-- Arrows -->
+  <line x1="270" y1="140" x2="414" y2="172" stroke="#1e9e6a" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+  <text x="300" y="130" font-size="13" font-weight="700" fill="#1e9e6a">reads pass freely</text>
 
-  <!-- Arrows: agent -> gate (write proposal) -->
-  <line x1="270" y1="205" x2="414" y2="262" stroke="#d97a16" stroke-width="2.5" marker-end="url(#arrAmber)"/>
-  <text x="288" y="252" font-size="13" font-weight="700" fill="#d97a16">write = proposal only</text>
+  <line x1="270" y1="196" x2="414" y2="256" stroke="#d97a16" stroke-width="2.5" marker-end="url(#arrAmber)"/>
+  <text x="282" y="240" font-size="13" font-weight="700" fill="#d97a16">write = proposal only</text>
 
-  <!-- config note arrow -->
-  <path d="M 270 395 C 350 395, 360 300, 414 285" fill="none" stroke="#c93a3a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrRed)"/>
-  <text x="238" y="330" font-size="12.5" fill="#c93a3a" font-weight="700">a missed tool still</text>
-  <text x="238" y="348" font-size="12.5" fill="#c93a3a" font-weight="700">lands at the gate</text>
+  <path d="M 270 365 C 350 365, 360 285, 414 272" fill="none" stroke="#c93a3a" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrRed)"/>
+  <text x="238" y="300" font-size="12.5" fill="#c93a3a" font-weight="700">a missed tool still</text>
+  <text x="238" y="318" font-size="12.5" fill="#c93a3a" font-weight="700">lands at the gate</text>
 
-  <!-- gate -> human -->
-  <line x1="740" y1="180" x2="884" y2="180" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#arr)"/>
-  <text x="752" y="168" font-size="13" fill="#40506a">pending proposal</text>
+  <path d="M 420 340 C 350 400, 300 450, 274 492" fill="none" stroke="#7a3fd1" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#arrPurple)"/>
+  <text x="292" y="428" font-size="12.5" fill="#7a3fd1" font-weight="700">open cases get a brief</text>
 
-  <!-- human -> gate (decision) -->
-  <line x1="884" y1="212" x2="740" y2="212" stroke="#1e9e6a" stroke-width="2.5" marker-end="url(#arrGreen)"/>
-  <text x="762" y="234" font-size="13" font-weight="700" fill="#1e9e6a">decision</text>
+  <line x1="740" y1="150" x2="884" y2="150" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="752" y="138" font-size="13" fill="#40506a">pending proposal</text>
 
-  <!-- gate executor -> targets -->
-  <path d="M 740 350 C 820 350, 830 380, 884 390" fill="none" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#arr)"/>
+  <line x1="884" y1="196" x2="740" y2="196" stroke="#1e9e6a" stroke-width="2.5" marker-end="url(#arrGreen)"/>
+  <text x="776" y="218" font-size="13" font-weight="700" fill="#1e9e6a">decision</text>
+
+  <path d="M 740 345 C 820 345, 830 360, 884 368" fill="none" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#arr)"/>
   <text x="742" y="330" font-size="13" fill="#40506a">approved only</text>
 
-  <!-- gate -> audit -->
-  <line x1="580" y1="395" x2="580" y2="494" stroke="#5b6b7f" stroke-width="2" marker-end="url(#arr)"/>
-  <text x="592" y="450" font-size="13" fill="#40506a">everything is logged</text>
+  <line x1="580" y1="400" x2="580" y2="464" stroke="#5b6b7f" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="592" y="438" font-size="13" fill="#40506a">everything is logged</text>
 
-  <text x="580" y="640" text-anchor="middle" font-size="14" fill="#5b6b7f">Configuration can be missed. Architecture cannot. The gate sits under the settings, not inside them.</text>
+  <!-- Security strip -->
+  <rect x="180" y="592" width="800" height="40" rx="10" fill="#fdeeee" stroke="#e0a3a3"/>
+  <text x="580" y="617" text-anchor="middle" font-size="13.5" font-weight="700" fill="#8f2f2f">Security layer: signed single-use approvals · two approvers for critical actions · hash-chained audit</text>
+
+  <text x="580" y="676" text-anchor="middle" font-size="14" fill="#5b6b7f">Configuration can be missed. Architecture cannot. The gate sits under the settings, not inside them.</text>
 </svg>
